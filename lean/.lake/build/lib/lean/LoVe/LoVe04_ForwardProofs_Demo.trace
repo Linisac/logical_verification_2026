@@ -1,0 +1,48 @@
+{"synthetic": false,
+ "outputs":
+ {"o": ["14318379864232810508"],
+  "i": "2119963122255440894",
+  "c": "2179707462358885515"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean /Users/Linisac/.elan/toolchains/leanprover--lean4---v4.24.0/bin/lean /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/LoVe/LoVe04_ForwardProofs_Demo.lean -o /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean/LoVe/LoVe04_ForwardProofs_Demo.olean -i /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean/LoVe/LoVe04_ForwardProofs_Demo.ilean -c /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/ir/LoVe/LoVe04_ForwardProofs_Demo.c --setup /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/ir/LoVe/LoVe04_ForwardProofs_Demo.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "LoVe/LoVe04_ForwardProofs_Demo.lean:33:8: declaration uses 'sorry'",
+   "level": "warning"},
+  {"message":
+   "LoVe/LoVe04_ForwardProofs_Demo.lean:166:0: theorem LoVe.ForwardProofs.beast_666 : ∀ (beast : ℕ), (∀ (n : ℕ), n = 666 → beast ≥ n) ↔ beast ≥ 666 :=\nfun beast => Forall.one_point 666 (GE.ge beast)",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe04_ForwardProofs_Demo.lean:377:0: theorem LoVe.ForwardProofs.And_swap : ∀ (a b : Prop), a ∧ b → b ∧ a :=\nfun a b hab =>\n  have ha := hab.left;\n  have hb := hab.right;\n  have this := ⟨hb, ha⟩;\n  this",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe04_ForwardProofs_Demo.lean:378:0: theorem LoVe.ForwardProofs.And_swap_raw : ∀ (a b : Prop), a ∧ b → b ∧ a :=\nfun a b hab => ⟨hab.right, hab.left⟩",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe04_ForwardProofs_Demo.lean:379:0: theorem LoVe.ForwardProofs.And_swap_tactical : ∀ (a b : Prop), a ∧ b → b ∧ a :=\nfun a b hab => ⟨hab.right, hab.left⟩",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe04_ForwardProofs_Demo.lean:395:0: LoVe.reverse {α : Type} : List α → List α",
+   "level": "info"}],
+ "inputs":
+ [["LoVe.LoVe04_ForwardProofs_Demo:deps",
+   [["deps",
+     [["love/LoVe:extraDep", [["@love:extraDep", "1723"]]],
+      ["imports",
+       [["LoVe.LoVe02_ProgramsAndTheorems_Demo transitive imports (legacy)",
+         "9895513060103838294"],
+        ["LoVe.LoVe02_ProgramsAndTheorems_Demo:importAllArts",
+         "14818584163470755899"]]]]],
+    ["libs",
+     [["import dynlibs", "1723"],
+      ["package external libraries", "1723"],
+      ["module dynlibs", "1723"],
+      ["module plugins", "1723"]]]]],
+  ["Lean 4.24.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b",
+   "1165570713881806064"],
+  ["/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/LoVe/LoVe04_ForwardProofs_Demo.lean",
+   "7479773881718069902"],
+  ["options", "1723"],
+  ["Module.leanArgs: #[]", "1723"]],
+ "depHash": "13158910219292400113"}

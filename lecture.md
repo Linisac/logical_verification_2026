@@ -840,3 +840,74 @@ not definitionally equal. `match` must also match the index
   type class *instance* (`Repr`).
 
 Build with `lake build LoVe.LoVe05_FunctionalProgramming_ExerciseSheet`.
+
+---
+
+**2026-11-28**
+
+### Q&A: `[Inhabited β]` in an `instance`, and several instances for one type
+
+All checked in Lean, inside `namespace LoVe` after importing the ch.5 demo.
+
+**1. Yes, `[Inhabited β]` in `instance Fun.Inhabited` is an instance-implicit
+argument, exactly as in `def head`.** An `instance` is just a `def` with an
+attribute that registers it in the instance table. `#print Fun.Inhabited`
+literally prints `def LoVe.Fun.Inhabited`.
+
+    @head          : {α : Type} → [Inhabited α] → List α → α
+    @Fun.Inhabited : {α β : Type} → [Inhabited β] → Inhabited (α → β)
+
+So `Fun.Inhabited` is a *function* that turns an `Inhabited β` instance
+into an `Inhabited (α → β)` instance. During instance search it acts like
+a Horn clause, `Inhabited (α → β) ⇐ Inhabited β`. To solve
+`Inhabited (ℕ → ℕ)`, Lean picks `Fun.Inhabited` and recursively solves its
+argument `[Inhabited ℕ]`. That recursive search is what makes the
+mechanism Prolog-like. (`#synth Inhabited (ℕ → ℕ)` reports
+`Fun.Inhabited`.)
+
+**2. Several instances for one type: yes, just declare more than one.**
+- The name `T.Inhabited` is only a *naming convention*. Instances are found
+  by their **type** (`Inhabited ℕ`), never by their name. The demo's
+  instance is actually called `LoVe.Nat.Inhabited` (it's inside
+  `namespace LoVe`), and an instance can have any name, or none (Lean then
+  generates one, e.g. core's `instInhabitedNat`).
+- Core already has `instInhabitedNat : Inhabited ℕ` (default `0`). The demo
+  adds `Nat.Inhabited`, so ℕ already has **two** instances in scope.
+  `#synth Inhabited ℕ` picks the demo's: the most recently declared
+  instance is tried first.
+- Both default to `0`, so the difference is invisible. A third,
+  `instance seven : Inhabited ℕ := { default := 7 }`, makes it visible:
+  `#synth` now says `seven`, and `#eval head ([] : List ℕ)` prints **7**.
+- To override the choice, pass the instance explicitly with `@`:
+  `@head ℕ Nat.Inhabited []` and `@head ℕ instInhabitedNat []` both give
+  `0`.
+- `instance (priority := low) fortytwo : …` is declared later but still
+  loses to `seven`, because priority beats recency.
+- Instances can also overlap *structurally*: different chains of instances
+  can produce instances for the same type, e.g. through Mathlib's
+  `extends` hierarchy (the "diamonds").
+
+Moral: the meaning of `head []` depends on which instances are in scope.
+That's why Mathlib insists on **one canonical instance per type**, and on
+any two instance paths being definitionally equal ("coherence"). It's
+also why redeclaring instances for standard types, as this demo does for
+teaching, is avoided in real code.
+
+### Follow-up: what is a "nameless" instance?
+
+That was imprecise. Every declaration in Lean's environment has a name.
+What you can do is **omit the name in the source**: `instance : C T := …`.
+Lean then **generates** one from the class and the type. Checked:
+
+    namespace Demo
+    instance : Inhabited Color := { default := ⟨0⟩ }
+      -- #synth Inhabited Color   ⇒ instInhabitedColor   (full name Demo.instInhabitedColor)
+    instance {α} [Inhabited α] : Inhabited (Option α × α) := …
+      -- #synth …                 ⇒ instInhabitedProdOption__stdin
+
+Core's `instInhabitedNat` is exactly such a generated name. Since instances
+are found by type, the name matters only when *you* refer to the instance:
+passing it with `@`, `#print`ing it, or setting its priority/attributes.
+Generated names for compound types get awkward (note the `__stdin` suffix
+from the file it was compiled in), so **name an instance explicitly if you
+ever intend to mention it**. Otherwise, anonymous is the norm in Mathlib.

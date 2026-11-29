@@ -238,12 +238,14 @@ theorem η_example {α β : Type} (f : α → β) :
     (fun x ↦ f x) = f :=
   by rfl
 
+-- < indent 2
 namespace MyProd
 structure Prod (α β : Type) where
   mk ::
   fst : α
   snd : β
 end MyProd
+-- indent 2 >
 #print MyProd.Prod
 #print Prod
 
@@ -394,8 +396,18 @@ theorem add_zero (n : ℕ) :
     add 0 n = n :=
   by
     induction n with
-    | zero => rfl
+    | zero       => rfl
     | succ n' ih => simp [add, ih]
+
+theorem add_zero' :
+    ∀n : ℕ, add 0 n = n
+  | 0     => by rfl
+  | n + 1 => by simp [add, add_zero' n]
+
+theorem add_zero'' :
+    ∀n : ℕ, add 0 n = n
+  | Nat.zero   => by rfl
+  | Nat.succ n => by simp [add, add_zero'']
 
 def MyNat_add : MyNat.Nat → MyNat.Nat → MyNat.Nat
   | m, MyNat.Nat.zero => m
@@ -567,6 +579,7 @@ theorem reverse_cons {α : Type} (x : α) (xs : List α) :
   by
     rw [reverse]
 
+-- < indent 2
 namespace reverse_lemmas
 theorem reverse_append {α : Type} (xs ys : List α) :
     reverse (xs ++ ys) = reverse ys ++ reverse xs :=
@@ -594,6 +607,7 @@ theorem reverse_reverse {α : Type} (xs : List α) :
         rw [ih]
         rfl
 end reverse_lemmas
+-- indent 2 >
 /-
 by? runs a tactic block as usual and also shows you the proof term the tactics built. The term appears as a "Try this:" suggestion, and clicking it in VS Code replaces the whole by block with that term. It's built into Lean: by? tacs is shorthand for show_term by tacs.
 
@@ -885,6 +899,14 @@ theorem reverse_append {α : Type} :
   | [], ys => by simp [reverse]
   | x :: xs, ys => by simp [reverse, reverse_append xs]
 
+/- Note.
+As in the case of defining a recursive function, when doing proof
+by induction by pattern-matching and recursion, as above, the
+variables to induct on cannot be the parameters for the theorem,
+as opposed to the form below. (One way to get induct on the
+∀-quantified xs is to enter tactic mode and intro xs.)
+-/
+
 theorem reverse_append_tactical {α : Type} (xs ys : List α) :
     reverse (xs ++ ys) = reverse ys ++ reverse xs :=
   by
@@ -926,6 +948,593 @@ theorem reverse_reverse {α : Type} :
     | nil => rfl
     | cons x xs ih => simp [reverse, reverse_append, ih]
   -/
+
+-- Chapter 5. Functional Programming
+
+theorem Nat.succ_neq_self (n : ℕ):
+    Nat.succ n ≠ n :=
+  by
+    induction n with
+    | zero      => simp [Nat.succ_ne_zero 0]
+    | succ m ih =>
+      intro hsucc
+      apply ih
+      apply Nat.succ.inj hsucc
+
+def fact : ℕ → ℕ
+  | 0     => 1
+  | n + 1 => (n + 1) * fact n
+
+-- < indent 2
+namespace badFactorial
+def factThreeCases : ℕ → ℕ
+  | 0     => 1
+  | 1     => 1
+  | n + 1 => (n + 1) * factThreeCases n
+end badFactorial
+-- indent 2 >
+
+/- bad
+def illegal : ℕ → ℕ
+  | n => illegal n + 1
+-/
+
+-- < indent 2
+namespace inconsistent
+opaque immoral : ℕ → ℕ
+axiom immoral_eq (n : ℕ) : immoral n = immoral n + 1
+
+theorem proof_of_False :
+    False :=
+  have hi : immoral 0 = immoral 0 + 1 :=
+    immoral_eq 0
+  have him :
+      immoral 0 - immoral 0 = immoral 0 + 1 - immoral 0 :=
+    by rw [← hi]
+  have h0eq1 : 0 = 1 :=
+    by simp at him
+  show False from
+    by simp at h0eq1
+
+/- Note.
+When "simp at h" simplifies h to False, Lean immediately closes
+the goal as False implies everything.
+-/
+
+theorem proof_of_False' :
+    False :=
+  have h1 : immoral 0 + 0 = immoral 0 + 1 :=
+    immoral_eq 0
+  have h2 : 0 = 1 :=
+    Nat.add_left_cancel h1
+  show _ from
+    by simp at h2
+end inconsistent
+-- indent 2 >
+
+def bcount {α : Type} (p : α → Bool) :
+    List α → ℕ
+  | []      => 0
+  | x :: xs =>
+    match p x with
+    | true  => bcount p xs + 1
+    | false => bcount p xs
+
+def bcount' {α : Type} (p : α → Bool) : List α → ℕ
+  | [] => 0
+  | x :: xs =>
+    bcount' p xs + (if p x then 1 else 0)
+
+def bcound'' {α : Type} (p : α → Bool) (xs : List α) : ℕ :=
+  match xs with
+  | List.nil => 0
+  | List.cons x xs' =>
+    match p x with
+    | true  => bcount p xs' + 1
+    | false => bcount p xs'
+
+def min (a b : ℕ) : ℕ :=
+  if a ≤ b then a else b
+
+structure RGB where
+  red   : ℕ
+  green : ℕ
+  blue  : ℕ
+/- alternative:
+
+structure RGB : Type where
+  red   : ℕ
+  green : ℕ
+  blue  : ℕ
+
+-/
+
+#check RGB.mk
+#check RGB.red
+#check RGB.green
+#check RGB.blue
+
+-- < indent 2
+namespace RGB_inductive
+inductive RGB : Type where
+  | mk : ℕ → ℕ → ℕ → RGB
+
+def red : RGB → ℕ
+  | RGB.mk r _ _ => r
+
+def green : RGB → ℕ
+  | RGB.mk _ g _ => g
+
+def blue : RGB → ℕ
+  | RGB.mk _ _ b => b
+end RGB_inductive
+-- indent 2 >
+
+structure RGBA extends RGB where
+  alpha : ℕ
+/- alternatively:
+
+structure RGBA : Type extends RGB where
+  alpha : ℕ
+
+-/
+
+def pureRed : RGB :=
+  RGB.mk 0xff 0x00 0x00
+
+def pureGreen : RGB :=
+  { red   := 0x00
+    green := 0xff
+    blue  := 0x00 }
+
+def semitransparentGreen : RGBA :=
+  { pureGreen with
+    alpha := 0x7f }
+
+def semitransparentRed : RGBA :=
+  { red := 0xff, green := 0x00, blue := 0x00, alpha := 0x7e }
+
+#print pureRed
+#print pureGreen
+#print semitransparentGreen
+#eval semitransparentGreen.red
+#eval RGBA.alpha semitransparentGreen
+#check RGBA.alpha
+#check RGBA.toRGB
+#eval semitransparentGreen.red
+#eval semitransparentGreen.toRGB.red
+
+#eval RGB.red pureRed
+#eval pureRed.red
+
+def shuffle (c : RGB) : RGB :=
+  { red   := RGB.green c
+    green := RGB.blue c
+    blue  := RGB.red c }
+
+def shufflePattern : RGB → RGB
+  | RGB.mk r g b => RGB.mk g b r
+
+theorem shufflePattern_eq_shuffle :
+    ∀c : RGB, shufflePattern c = shuffle c :=
+  by simp [shufflePattern, shuffle]
+
+theorem shuffle_shuffle_shuffle (c : RGB) :
+    shuffle (shuffle (shuffle c)) = c :=
+  by rfl
+
+-- < indent 2
+namespace class_example
+class Inhabited' (α : Type) : Type where
+  default : α
+
+instance Nat.Inhabited' : Inhabited' ℕ :=
+  { default := 0 }
+
+#print Nat.Inhabited'
+end class_example
+-- indent 2 >
+
+instance Nat.Inhabited : Inhabited ℕ :=
+  { default := 0 }
+#print Nat.Inhabited
+-- NOT! #print (Nat.Inhabited).default
+#eval (Inhabited.default : ℕ)
+
+instance List.Inhabited {α : Type} : Inhabited (List α) :=
+  { default := [] }
+
+#print List.Inhabited
+#eval (Inhabited.default : List Nat)
+
+instance Fun.Inhabited {α β : Type} [Inhabited β] : Inhabited (α → β) :=
+  { default := fun a : α => Inhabited.default }
+  -- alternatively: { default := fun _ => Inhabited.default }
+
+#print Fun.Inhabited
+#synth Inhabited ℕ
+#synth Inhabited (ℕ → ℕ)
+
+instance Prod.Inhabited {α β : Type} [Inhabited α] [Inhabited β] :
+    Inhabited (α × β) :=
+  { default := (Inhabited.default, Inhabited.default)}
+
+def head {α : Type} [Inhabited α] : List α → α
+  | []     => Inhabited.default
+  | x :: _ => x
+
+#check List.head
+#check Inhabited.default
+/-
+Inhabited.default {α : Type} [Inhabited α] : α
+-/
+
+#eval Inhabited.default (α := ℕ)
+#eval @Inhabited.default ℕ Nat.Inhabited
+
+theorem head_head {α : Type} [Inhabited α] (xs : List α):
+    head [head xs] = head xs :=
+  by
+    cases xs with
+    | nil => rfl
+    | cons x xs =>
+      simp [head]
+
+#eval @Inhabited.default ℕ Nat.Inhabited
+
+-- Inhabited ℕ can have multiple instances
+instance Nat1.Inhabited : Inhabited ℕ :=
+  { default := 1 }
+
+-- name for 'instance' is optional
+instance : Inhabited ℕ :=
+  { default := 2 }
+
+inductive Option' (α : Type) : Type where
+  | none : Option' α
+  | some : α → Option' α
+
+def head_opt {α : Type} : List α → Option α
+  | [] => none
+  | x :: _ => some x
+
+#eval @head_opt ℕ []
+
+theorem head_opt_head_opt {α : Type} :
+    ∀xs : List α, xs ≠ [] → head_opt [head_opt xs] = some (head_opt xs) :=
+  by
+    intro xs hxsnempty
+    cases xs with
+    | nil => simp at hxsnempty
+    | cons x xs => simp [head_opt]
+
+class Zero' (α : Type) : Type where
+  zero : α
+
+class One' (α : Type) : Type where
+  one : α
+
+class Neg' (α : Type) : Type where
+  neg : α → α
+
+class Inv' (α : Type) : Type where
+  inv : α → α
+
+class Add' (α : Type) : Type where
+  add : α → α → α
+
+class Mul' (α : Type) : Type where
+  mul : α → α → α
+
+#check Std.Commutative
+#check Std.Associative
+#check Commutative_add
+#check Associative_add
+
+class Std'.Commutative {α : Type} (f : α → α → α) where
+  comm : ∀a b : α, f a b = f b a
+
+class Std'.Associative {α : Type} (f : α → α → α) where
+  assoc : ∀a b c : α, f (f a b) c = f a (f b c)
+
+#check Std'.Commutative
+#check Std'.Associative
+
+instance Commutative_add' : Std'.Commutative add :=
+  { comm := add_comm }
+
+instance Associative_add' : Std'.Associative add :=
+  { assoc := add_assoc }
+
+#check Commutative_add'
+#check Associative_add'
+
+#check @Std.Commutative.comm ℕ add
+#check @Std'.Commutative.comm ℕ add
+
+theorem head_head_cases {α : Type} [Inhabited α]
+      (xs : List α) :
+    head [head xs] = head xs :=
+  by
+    cases xs with
+    | nil        => rfl
+    | cons x xs' => simp [head]
+
+theorem head_head_match {α : Type} [Inhabited α]
+      (xs : List α) :
+    head [head xs] = head xs :=
+  match xs with
+  | List.nil        => by rfl
+  | List.cons x xs' => by rfl
+  /- alternatively:
+  match xs with
+  | [] => by rfl
+  | x :: xs' => by rfl
+  -/
+#check List.cons_eq_cons
+theorem injection_example {α : Type} (x y : α) (xs ys : List α)
+      (h : x :: xs = y :: ys) :
+    x = y ∧ xs = ys :=
+  by
+    cases h
+    simp
+    /- alternatively:
+    rw [List.cons_eq_cons] at h
+    exact h
+    -/
+
+theorem distinctness_example {α : Type} (y : α) (ys : List α)
+      (h : [] = y :: ys) :
+    False :=
+  by cases h
+
+def map {α β : Type} (f : α → β) : List α → List β
+  | [] => []
+  | x :: xs => f x :: map f xs
+
+def mapArgs {α β : Type} : (α → β) → List α → List β
+  | _, [] => []
+  | f, x :: xs => f x :: mapArgs f xs
+
+
+theorem map_ident {α : Type} (xs : List α) :
+    map (fun x => x) xs = xs :=
+  by
+    induction xs with
+    | nil => rfl
+    | cons x xs' ih => simp [map, ih]
+
+theorem map_ident' {α : Type} :
+    ∀xs : List α, map (fun x => x) xs = xs
+  | [] => by rfl
+  | x :: xs => by simp [map, map_ident' xs]
+
+theorem map_ident'' {α : Type} (xs : List α):
+    map (fun x => x) xs = xs :=
+  match xs with
+  | [] => by rfl
+  | x :: xs' => by simp [map, map_ident'' xs']
+
+theorem map_comp {α β γ : Type} (f : α → β) (g : β → γ) (xs : List α) :
+    map g (map f xs) = map (fun x => g (f x)) xs :=
+  by
+    induction xs with
+    | nil => rfl
+    | cons x xs' ih => simp [map, ih]
+
+theorem map_append {α β : Type} (f : α → β) (xs ys : List α) :
+    map f (xs ++ ys) = map f xs ++ map f ys :=
+  by
+    induction xs with
+    | nil => rfl
+    | cons x xs ih => simp [map, ih]
+
+def tail {α : Type} : List α → List α
+  | []      => []
+  | _ :: xs => xs
+
+def headOpt {α : Type} : List α → Option α
+  | []     => Option.none   -- alternatively: none
+  | x :: _ => Option.some x -- alternatively: some x
+
+def headPre {α : Type} : (xs : List α) → xs ≠ [] → α
+  | [], hxs => by simp at *
+  | x :: _, hxs => x
+
+#eval headPre [1, 2, 3] (by simp)
+
+def zip {α β : Type} : List α → List β → List (α × β)
+  | x :: xs, y :: ys => (x, y) :: zip xs ys
+  | [],      _       => []
+  | _ :: _,  []      => []
+
+#check zip
+#check List.zip
+#eval zip ([] : List Bool) ([] : List Bool)
+
+def length {α : Type} : List α → ℕ
+  | []      => 0
+  | _ :: xs => length xs + 1
+
+theorem min_add_add (m n l : ℕ) :
+    min (m + l) (n + l) = min m n + l :=
+  by
+    cases Classical.em (m ≤ n) with
+    | inl h => simp [min, h]
+    | inr h => simp [min, h]
+
+theorem min_add_add_match (m n l : ℕ) :
+    min (m + l) (n + l) = min m n + l :=
+  match Classical.em (m ≤ n) with
+  | Or.inl h => by simp [min, h]
+  | Or.inr h => by simp [min, h]
+
+theorem min_add_add_if (m n l : ℕ) :
+    min (m + l) (n + l) = min m n + l :=
+  if h : m ≤ n then
+    by simp [min, h]
+  else
+    by simp [min, h]
+
+theorem length_zip {α β : Type} (xs : List α) (ys : List β) :
+    length (zip xs ys) = min (length xs) (length ys) :=
+  by
+    induction xs generalizing ys with
+    | nil => simp [zip, length, min]
+    | cons x xs ih =>
+      cases ys with
+      | nil => rfl
+      | cons y ys =>
+        simp [zip, length, ih ys, min_add_add]
+
+theorem map_zip {α α' β β' : Type} (f : α → α') (g : β → β') :
+    ∀xs : List α, ∀ys : List β,
+    map
+      (fun ab : α × β => (f (Prod.fst ab), g (Prod.snd ab)))
+      (zip xs ys) =
+    zip (map f xs) (map g ys)
+  | x :: xs', y :: ys' => by simp [map, zip, map_zip f g xs' ys']
+  | [],       _        => rfl
+  | _ :: _,   []       => by rfl
+
+example : ∀p q : ℕ → Prop, (∃x, p x ∨ q x) → (∃x, q x ∨ p x) :=
+  by
+    intro p q hexpxorqx
+    cases hexpxorqx with
+    | intro x hpxorqx =>
+      apply Exists.intro x
+      cases hpxorqx with
+      | inl h => exact Or.inr h
+      | inr h => exact Or.inl h
+
+example : ∀a b : RGB, a = b → a.red = b.red :=
+  by
+    intro a b hab
+    cases hab
+    rfl
+
+inductive Tree (α : Type) : Type where
+  | nil  : Tree α
+  | node : α → Tree α → Tree α → Tree α
+
+def mirror {α : Type} : Tree α → Tree α
+  | Tree.nil        => Tree.nil
+  | Tree.node a l r => Tree.node a (mirror r) (mirror l)
+
+theorem mirror_mirror {α : Type} (t : Tree α) :
+    mirror (mirror t) = t :=
+  by
+    induction t with
+    | nil                => rfl
+    | node a l r ihl ihr => simp [mirror, ihl, ihr]
+
+theorem mirror_mirror_calc {α : Type} :
+    ∀t : Tree α, mirror (mirror t) = t
+  | Tree.nil        => rfl
+  | Tree.node a l r =>
+    calc
+      mirror (mirror (Tree.node a l r)) =
+      mirror (Tree.node a (mirror r) (mirror l)) :=
+        by rfl
+      _ = Tree.node a (mirror (mirror l)) (mirror (mirror r)) :=
+        by rfl
+      _ = Tree.node a l (mirror (mirror r)) :=
+        by simp [mirror_mirror_calc l]
+      _ = Tree.node a l r :=
+        by rw [mirror_mirror_calc]
+
+theorem mirror_Eq_nil_Iff {α : Type} :
+    ∀t : Tree α, mirror t = Tree.nil ↔ t = Tree.nil
+  | Tree.nil        => by simp [mirror]
+  | Tree.node _ _ _ => by simp [mirror]
+
+inductive Vec (α : Type) : ℕ → Type where
+  | nil                                  : Vec α 0
+  | cons (a : α) {n : ℕ} (vec : Vec α n) : Vec α (n + 1)
+
+#check Vec.nil
+#check Vec.cons
+
+-- the implicit parameter n needs to be pattern-matched
+def Vec.length {α : Type} : ∀{n : ℕ}, Vec α n → ℕ
+  | _, Vec.nil      => 0
+  | _, Vec.cons _ v => Vec.length v + 1
+/- alternatively:
+def Vec.length {α : Type} {n : ℕ} : Vec α n → ℕ
+  | Vec.nil      => 0
+  | Vec.cons _ v => Vec.length v + 1
+-/
+
+/- hard to define, thus skipped:
+def Vec.append {α : Type} :
+    ∀{m : ℕ}, ∀{n : ℕ}, Vec α m → Vec α n → Vec α (m + n)
+
+def Vec.reverse {α : Type} {n : ℕ} : Vec α n → Vec α n
+
+def Vec.zip
+-/
+
+def listOfVec {α : Type} : ∀{n : ℕ}, Vec α n → List α
+  | _, Vec.nil      => []
+  | _, Vec.cons a v => a :: listOfVec v
+
+def vecOfList {α : Type} : (xs : List α) → Vec α (List.length xs)
+  | []      => Vec.nil
+  | x :: xs => Vec.cons x (vecOfList xs)
+/- alternatively:
+def vecOfList {α : Type} : ∀xs : List α, Vec α (List.length xs)
+  | []      => Vec.nil
+  | x :: xs => Vec.cons x (vecOfList xs)
+-/
+
+/-
+by having _ for n, this theorem does not need present two other
+impossible combinations
+-/
+theorem length_listOfVec {α : Type} :
+    ∀(n : ℕ) (v : Vec α n), length (listOfVec v) = n
+  | _, Vec.nil => by rfl
+  | _, Vec.cons a v => by simp [listOfVec, length, length_listOfVec]
+
+/- NOTES.
+. 3 ways to do proof by induction
+  (a) tactic, xs as a parameter:
+      := by induction xs (generalizing ys) with
+        | nil =>
+        | cons x xs ih =>
+  (b) proof constructor, xs as a parameter:
+      := match xs with
+        | List.nil =>
+        | List.cons x xs' =>
+          [I.H. available as the same name of theorem]
+          [xs' to avoid shadowing xs]
+  (c) pattern matching + recursion, xs as a ∀-quantified variable:
+      | List.nil =>
+      | List.cons x xs =>
+        [I.H. available as the same name of theorem]
+. use `cases h` to exploit `injectivity of constructor`, i.e. when
+  `h` is an equation that has a constructor on both sides
+. 3 ways to do proof by cases on a condition `c` (e.g., disjuction)
+  (a) tactic:
+      := by cases Classical.em `c` with
+          | inl h =>
+          | inr h =>
+  (b) proof constructor:
+      := match Classical.em `c` with
+          | Or.inl h =>
+          | Or.inr h =>
+  (c) if-then-else:
+      := if h : c then
+          ...
+         else
+          ...
+      [do not write (h : c)]
+. `by induction` and `by cases` are both tactics, so write labels;
+  `match` and pattern-matching + recursion are both not tactics, so
+  need to spell out full names
+. When pattern-matching a def, the implicit parameters need to be
+  matched as well
+-/
 
 end mine
 -- indent 1 >
