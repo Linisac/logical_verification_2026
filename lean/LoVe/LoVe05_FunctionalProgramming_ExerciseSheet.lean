@@ -110,7 +110,24 @@ key theorems they depend on. You should be explicit whenever you use a function
 definition. -/
 
 -- enter your paper proof here
-/- SKIPPED -/
+/- We perform structural induction on `xs`, generalizing `as`.
+
+Case `[]`: Let `as` be arbitrary. The goal is to show `reverseAccu as [] = reverse [] ++ as`.
+The left-hand side is `reverseAccu as []`, which is equal to `as` by the definition of
+`reverseAccu`. The right-hand side is `reverse [] ++ as`, which is equal to `as`
+by the definitions of `reverse` and `++`.
+
+Case `x :: xs`: Let `as` be arbitrary. The goal is to show `reverseAccu as (x :: xs) = reverse (x :: xs) ++ as`,
+and the induction hypothesis is `∀as' : List α, reverseAccu as' xs = reverse xs ++ as'`. The
+left-hand side of the goal is `reverseAccu as (x :: xs)`, which is equal to
+`reverseAccu (x :: as) xs` by the definition of `reverseAccu`, which in turn is equal to
+`reverse xs ++ (x :: as)` by the induction hypothesis with instantiation `as' := (x :: as)`.
+The right-hand side of the goal is `reverse (x :: xs) ++ as`, which is equal
+to `reverse xs ++ [x] ++ as` by the definition of `reverse`, which is equal to
+`reverse xs ++ ([x] ++ as)` by the associativity of `++`, which in turn is equal to
+`reverse xs ++ (x :: as)` by the definition of `++`.
+
+QED -/
 
 /- ## Question 2: Drop and Take
 
@@ -152,7 +169,7 @@ attribute. -/
     | zero     => rfl
     | succ _ _ => rfl
 
-@[simp] theorem drop_nil' {α : Type} :
+theorem drop_nil' {α : Type} :
     ∀n : ℕ, drop n ([] : List α) = [] :=
   by
     intro n
@@ -161,16 +178,36 @@ attribute. -/
       | 0     => rfl
       | _ + 1 => rfl)
 
-@[simp] theorem drop_nil'' {α : Type} :
+theorem drop_nil'' {α : Type} :
     ∀n : ℕ, drop n ([] : List α) = []
   | 0     => by rfl
   | _ + 1 => by rfl
 
-@[simp] theorem drop_nil''' {α : Type} :
+theorem drop_nil''' {α : Type} :
     ∀n : ℕ, drop n ([] : List α) = [] :=
   by
     intro _
     simp
+
+theorem drop_nil'''' {α : Type} (n : ℕ) :
+    drop n ([] : List α) = [] :=
+  by
+    cases Classical.em (0 < n) with
+    | inl h => simp
+    | inr h =>
+      have h' : n = 0 :=
+        Nat.eq_zero_of_not_pos h
+      simp [h']
+
+theorem drop_nil''''' {α : Type} (n : ℕ) :
+    drop n ([] : List α) = [] :=
+  if h : 0 < n then
+    by simp
+  else
+    by
+      have h' : n = 0 :=
+        Nat.eq_zero_of_not_pos h
+      simp [h']
 
 @[simp] theorem take_nil {α : Type} :
     ∀n : ℕ, take n ([] : List α) = [] :=
@@ -180,7 +217,7 @@ attribute. -/
     | zero     => rfl
     | succ _ _ => rfl
 
-@[simp] theorem take_nil' {α : Type} :
+theorem take_nil' {α : Type} :
     ∀n : ℕ, take n ([] : List α) = [] :=
   by
     intro n
@@ -189,12 +226,12 @@ attribute. -/
       | 0     => rfl
       | _ + 1 => rfl)
 
-@[simp] theorem take_nil'' {α : Type} :
+theorem take_nil'' {α : Type} :
     ∀n : ℕ, take n ([] : List α) = []
   | 0     => rfl
   | m + 1 => by rfl
 
-@[simp] theorem take_nil''' {α : Type} :
+theorem take_nil''' {α : Type} :
     ∀n : ℕ, take n ([] : List α) = [] :=
   by
     intro n
@@ -217,13 +254,13 @@ theorem take_take {α : Type} :
     ∀(m : ℕ) (xs : List α), take m (take m xs) = take m xs
   | 0,     _       => by rfl
   | m + 1, []      => by rfl
-  | m + 1, x :: xs => by simp [take, take_take]
+  | m + 1, x :: xs => by simp [take, take_take m xs]
 
 theorem take_drop {α : Type} :
     ∀(n : ℕ) (xs : List α), take n xs ++ drop n xs = xs
   | 0,     _       => rfl
   | m + 1, []      => by rfl
-  | m + 1, x :: xs => by simp [drop, take, take_drop]
+  | m + 1, x :: xs => by simp [drop, take, take_drop m xs]
 
 /- ## Question 3: A Type of Terms
 
@@ -245,7 +282,7 @@ guarantee that the output is unambiguous. -/
 
 def Term.repr : Term → String
   | var x => x
-  | lam x t => s!"(λ.{x} {Term.repr t})"
+  | lam x t => s!"(λ{x}. {Term.repr t})"
   | app t u => s!"({Term.repr t} {Term.repr u})"
 
 instance Term.Repr : Repr Term :=

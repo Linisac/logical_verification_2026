@@ -35,11 +35,34 @@ Hint: `cases` or `induction` is useful to reason about hypotheses of the form
 
 @[simp] theorem Odd_1 :
     Odd 1 :=
-  sorry
+  by
+    rw [Odd]
+    intro he1
+    cases he1
 
 /- 1.2. Prove that 3 and 5 are odd. -/
 
--- enter your answer here
+theorem Odd_3 :
+    Odd 3 :=
+  by
+    rw [Odd]
+    intro he3
+    cases he3 with
+    | add_two _ he1 =>
+      simp at he1
+      apply Odd_1 he1
+
+theorem Odd_5 :
+    Odd 5 :=
+  by
+    rw [Odd]
+    intro he5
+    cases he5 with
+    | add_two _ he3 =>
+      simp at he3
+      exact Odd_3 he3
+
+#print Not
 
 /- 1.3. Complete the following proof by structural induction. -/
 
@@ -47,7 +70,11 @@ theorem Even_two_times :
     ∀m : ℕ, Even (2 * m)
   | 0     => Even.zero
   | m + 1 =>
-    sorry
+    by
+      rw [mul_add]
+      simp
+      apply Even.add_two
+      simp [Even_two_times]
 
 
 /- ## Question 2: Tennis Games

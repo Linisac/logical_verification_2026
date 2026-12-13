@@ -1,5 +1,4 @@
 import LoVe.LoVelib
-
 --set_option autoImplicit false
 --set_option linter.unusedVariables false
 --set_option linter.unnecessarySeqFocus false
@@ -1271,7 +1270,43 @@ theorem head_head_match {α : Type} [Inhabited α]
   | [] => by rfl
   | x :: xs' => by rfl
   -/
-#check List.cons_eq_cons
+
+theorem cons_eq_cons {α : Type} :
+    ∀(a b : α) (as bs : List α),
+      a :: as = b :: bs ↔ a = b ∧ as = bs :=
+  by
+    intro a b as bs
+    apply Iff.intro
+    · intro h1
+      cases h1
+      simp
+    · intro h2
+      have h2l : a = b := And.left h2
+      have h2r : as = bs := And.right h2
+      rw [h2l, h2r]
+
+theorem cons_append {α : Type} :
+    ∀(a : α) (as bs : List α),
+      a :: as ++ bs = a :: (as ++ bs) :=
+  by simp
+
+theorem append_assoc {α : Type} :
+    ∀as bs cs : List α, as ++ bs ++ cs = as ++ (bs ++ cs) :=
+  by
+    intro as bs cs
+    induction as with
+    | nil => simp
+    | cons a as ih =>
+      calc
+        a :: as ++ bs ++ cs = a :: (as ++ bs) ++ cs :=
+          by simp [List.append]
+        _ = a :: (as ++ bs ++ cs) :=
+          by simp [List.append]
+        _ = a :: (as ++ (bs ++ cs)) :=
+          by simp [ih]
+        _ = a :: as ++ (bs ++ cs) :=
+          by simp [List.append]
+
 theorem injection_example {α : Type} (x y : α) (xs ys : List α)
       (h : x :: xs = y :: ys) :
     x = y ∧ xs = ys :=
@@ -1495,6 +1530,152 @@ theorem length_listOfVec {α : Type} :
     ∀(n : ℕ) (v : Vec α n), length (listOfVec v) = n
   | _, Vec.nil => by rfl
   | _, Vec.cons a v => by simp [listOfVec, length, length_listOfVec]
+
+-- Chapter 6. Inductive Predicates
+/-
+  Lean = Function Programming + Logic Programming + More Logic
+-/
+
+/-
+inductive type vs. constructors = inductive predicate vs. introduction rules
+-/
+-- can change `∀k : ℕ` to `∀{k : ℕ}`
+inductive Even : ℕ → Prop where
+  | zero    : Even 0
+  | add_two : ∀k : ℕ, Even k → Even (k + 2)
+
+theorem Even_4 :
+    Even 4 :=
+  have Even_0 : Even 0 :=
+    Even.zero
+  have Even_2 : Even 2 :=
+    Even.add_two _ Even_0
+  show Even 4 from
+    Even.add_two _ Even_2
+
+namespace axiom_Even
+opaque Even : ℕ → Prop
+axiom Even.zero    : Even 0
+axiom Even.add_two : ∀k : ℕ, Even k → Even (k + 2)
+end axiom_Even
+
+theorem not_Even_1 :
+    ¬Even 1 :=
+  by
+    intro he1
+    cases he1
+
+theorem not_Even_3 :
+    ¬Even 3 :=
+  by
+    intro he3
+    cases he3 with
+    | add_two _ he01 =>
+      exact not_Even_1 he01
+
+def evenRec : ℕ → Bool
+  | 0     => true
+  | 1     => false
+  | k + 2 => evenRec k
+
+def evenNonrec (k : ℕ) : Prop :=
+  k % 2 = 0
+
+-- SKIPPED 6-1-2.
+
+inductive Star {α : Type} (R : α → α → Prop) : α → α → Prop
+  | base (a b : α) : R a b → Star R a b
+    /- alternatively:
+      base : ∀a b : α, R a b → Star R a b
+    or
+      base (a b : α) (hab : R a b) : Star R a b
+    -/
+  | refl (a : α) : Star R a a
+  | trans (a b c : α) : Star R a b → Star R b c → Star R a c
+
+/- a nonexample:
+inductive Illegal : Prop where
+  | intro : ¬Illegal → Illegal
+-/
+
+namespace logical_symbols
+inductive And (a b : Prop) : Prop where
+  | intro : a → b → And a b
+
+structure And_str (a b : Prop) : Prop where
+  left : a
+  right : b
+
+inductive Or (a b : Prop) : Prop where
+  | inl : a → Or a b
+  | inr : b → Or a b
+
+inductive Iff (a b : Prop) : Prop where
+  | intro : (a → b) → (b → a) → Iff a b
+
+inductive Exists {α : Type} (P : α → Prop) : Prop where
+  | intro : ∀x : α, P x → Exists P
+
+inductive True : Prop where
+  | intro : True
+
+inductive False : Prop where
+
+inductive Eq {α : Type} : α → α → Prop where
+  | refl : ∀a : α, Eq a a
+
+#print And
+#print Or
+#print Iff
+#print Exists
+#print True
+#print False
+#print Eq
+end logical_symbols
+
+#print And
+#print Or
+#print Iff
+#print Exists
+#print True
+#print False
+#print Eq
+
+#help tactic linarith
+
+theorem mod_two_Eq_zero_of_Even (n : ℕ) (h : Even n) :
+    n % 2 = 0 :=
+  by
+    induction h with
+    | zero => rfl
+    | add_two _ _ ih => simp [ih]
+
+theorem Star_Star_Iff_Star {α : Type}
+      (R : α → α → Prop) (a b : α) :
+    Star (Star R) a b ↔ Star R a b :=
+  by
+    apply Iff.intro
+    · intro h
+      induction h with
+      | base a b hab => exact hab
+      | refl a => apply Star.refl
+      | trans a c b _ _ ihac ihcb =>
+        apply Star.trans _ c
+        · exact ihac
+        · exact ihcb
+    · intro h
+      apply Star.base
+      exact h
+
+@[simp] theorem Star_Star_Eq_Star {α : Type} (R : α → α → Prop) :
+    Star (Star R) = Star R :=
+  by
+    apply funext
+    intro a
+    apply funext
+    intro b
+    apply propext
+    apply Star_Star_Iff_Star
 
 /- NOTES.
 . 3 ways to do proof by induction

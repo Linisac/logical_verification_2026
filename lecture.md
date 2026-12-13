@@ -911,3 +911,324 @@ passing it with `@`, `#print`ing it, or setting its priority/attributes.
 Generated names for compound types get awkward (note the `__stdin` suffix
 from the file it was compiled in), so **name an instance explicitly if you
 ever intend to mention it**. Otherwise, anonymous is the norm in Mathlib.
+
+---
+
+**2026-12-12**
+
+### Review of the chapter 5 exercise and homework sheets
+
+Both build clean. The only warnings are from the demo, so all Lean proofs
+are accepted.
+
+**Main issue: the two inductive paper proofs never state the induction
+hypothesis.** The guidelines require, for each case, the IH assumed and
+the goal to be proved, and the IH's invocation to be explicit.
+- Ex 1.4 says "generalizing `as`" and later "by the induction hypothesis",
+  but never writes the IH. Its *generalized* form,
+  `∀as', reverseAccu as' xs = reverse xs ++ as'`, and its instantiation
+  at `as' := x :: as` are the whole point of the exercise.
+- HW 3.3 goes from `sumUpToOfFun (fun i ↦ f i + g i) m` to
+  `sumUpToOfFun f m + sumUpToOfFun g m` without naming the IH at all.
+  Also, "can be proved by `linarith`" is a tool, not a reason. The
+  reason is associativity and commutativity of `+`, which you do mention.
+
+By contrast, HW 1.4 (`insort_Neq_nil`) correctly argues *by cases*, with
+no IH, matching the Lean proof that never recurses. "Obviously not `[]`"
+should cite constructor distinctness ("no confusion": `_ :: _ ≠ []`).
+
+**Exercise sheet.**
+- 1.1: four valid proofs: `generalizing`, pattern matching, `match`
+  inside `by`, and `revert` + `induction`. The `revert` version shows what
+  `generalizing` does under the hood. 1.2 and 1.3 are correct, and 1.3 is
+  inductionless as asked.
+- 2.1 `take`: correct, mirroring `drop`.
+- 2.2:
+  - The `induction` versions never use the IH. The book's advice (§5.7):
+    if you don't need it, write `cases`, to document that fact.
+  - `drop_nil'''`/`take_nil'''` (`by simp`) only work because the
+    unprimed versions are already `@[simp]`, so they're not independent
+    proofs.
+  - Tagging four copies of the same lemma `@[simp]` puts duplicates into
+    the simp set. Keep the attribute on one.
+- 2.3: correct, with three cases mirroring the definitions. Style (book
+  §4.8): the recursive calls are passed to `simp` bare (`simp [drop,
+  drop_drop]`). Passing the intended instance, e.g. `drop_drop m n xs`,
+  documents which recursive case you need and avoids relying on the
+  termination checker to reject circular uses.
+- 3.1: correct. 3.2: the output is `(λ.x ((y x) x))`. The dot is on the
+  wrong side of the variable, since the target is `(λx. ((y x) x))`.
+
+**Homework sheet.**
+- Q1 (`weight`, `unite`, `insort_Neq_nil`): correct. The tactic-level
+  `if h : … then … else …` works. A shorter alternative (checked):
+  `simp [insort]; split <;> simp`. After `simp [insort]` the goal is
+  `¬(if … then t :: u :: us else u :: insort t us) = []`, and `split`
+  splits on the `if`.
+- 2.1, 2.2: correct calc proofs. 2.1's recursive call is again bare
+  (`simp [reverse_append_calc]`). 2.2 passes `reverse_reverse_calc xs`
+  explicitly, which is the better style.
+- 3.1 (Gauss) and 3.2: correct.
+
+---
+
+**2026-12-12** (re-check of ch.5, after revisions)
+
+**Q:** Check again. Let me know any issue(s), even small.
+
+**A:** Both sheets build cleanly. The Repr output is now `(λx. ((y x) x))`. Both
+paper proofs now state their IH and goal per case, so the main issue is fixed.
+Remaining items, all small:
+
+Exercise sheet
+1. 1.4 paper proof (correct now). Nits:
+   - The IH binds a variable also called `as`, which shadows the `as` in the
+     goal. Write `∀as', reverseAccu as' xs = reverse xs ++ as'` and instantiate
+     `as' := x :: as`.
+   - Because `as` was generalized, start each case with "let `as` be
+     arbitrary".
+   - There's a missing full stop after "generalizing `as`".
+   - (Checked: `++` is `infixl`, so `reverse xs ++ [x] ++ as` really is
+     `(reverse xs ++ [x]) ++ as`, and your associativity step is right.)
+2. Line 89: `#print List.append` is a leftover debug command. It dumps output
+   on every build, so remove it.
+3. 2.2, unchanged from last time:
+   - `drop_nil`/`take_nil` still use `induction` with the IH unused
+     (`succ _ _`). Use `cases`.
+   - All four `take_nil` variants are still tagged `@[simp]`.
+   - `drop_nil''''`/`'''''`: the `0 < n` branch closes by `simp` only via the
+     `drop_nil` simp lemma, so the case split does no work.
+4. 2.3, unchanged: the recursive calls are still bare (`simp [drop,
+   drop_drop]`, etc.). Also, `simp [drop_nil]` in `drop_drop` is redundant,
+   since `drop_nil` is already `@[simp]`.
+5. 3.2: `fun t prec ↦` has an unused `prec`. Write `fun t _ ↦`.
+
+Homework sheet
+1. 1.4 paper proof:
+   - Typo "iis" (l.88).
+   - Case `[]`: "The left-hand side of the goal is `[t]` … by the definition"
+     should read "is `insort t []`, which equals `[t]` by the definition of
+     `insort`".
+   - Optionally, say why no IH is needed: the recursive call `insort t us` is
+     never analysed, since its head `u` already decides the matter.
+2. 2.1:
+   - The recursive call now names `xs` explicitly, which is good.
+   - The first calc step `x :: xs ++ ys = x :: (xs ++ ys)` holds by
+     definition, so `rfl` suffices. `simp [List.cons_append]` works but hides
+     that.
+3. 2.2: `by calc` works, but 2.1 uses term-mode `calc`. Pick one style.
+4. 3.1:
+   - The six-step chain works but is fragile. Checked alternative:
+     `| m + 1 => by simp [sumUpToOfFun, mul_add, sumUpToOfFun_eq m]; ring`.
+   - The parentheses in the `(m + 1)` pattern are unnecessary.
+5. 3.2: the two separate `simp`s can merge. Checked alternative:
+   `simp [sumUpToOfFun, ih]; ac_rfl`.
+6. 3.3 paper proof (correct now). Nits:
+   - Typos "of the is goal" (l.214) and "trhe" (l.224).
+   - The RHS unfolding (l.222–223) lacks its justification "by the definition
+     of `sumUpToOfFun`". The guidelines ask you to be explicit about every
+     definition used.
+   - State the final rearrangement as `(a + b) + (c + d) = (a + c) + (b + d)`
+     by associativity and commutativity of `+`. "by `linarith`" is then
+     optional.
+
+Verdict: ch.5 is complete. Items above are polish.
+
+---
+
+**2026-12-12** (third check of ch.5)
+
+**Q:** Check again.
+
+**A:** Both sheets build cleanly. Fixed since last round:
+- Ex 1.4: `as'` renaming, "let `as` be arbitrary", the full stop.
+- Ex: `#print` removed; duplicate `@[simp]` removed; `take_take`/`take_drop`
+  now pass explicit instances.
+- HW 1.4: wording and typo fixed, plus why cases suffices.
+- HW 2.1: `rfl`.
+- HW 3.2: merged `simp` + `ac_rfl`.
+- HW 3.3: typos fixed and every definition use cited.
+
+Both paper proofs are now exam-grade.
+
+Still open (all optional polish):
+1. Ex 2.3 `drop_drop`, third case: the call is still bare
+   (`simp [drop, drop_drop]`). Hint: name the variables in the pattern and
+   pass the one instance the IH needs, as you did for `take_take`. (Checked:
+   it closes with `simp [drop, …]` and no `add_assoc`.) The second case's
+   `[drop_nil]` is redundant, since it's already `@[simp]`.
+2. Ex 2.2:
+   - `drop_nil`/`take_nil` still use `induction` with an IH they never use
+     (`succ _ _`). The same proof with `cases` would show that no IH is
+     needed.
+   - `drop_nil''''`/`'''''`: the `0 < n` branch closes only via the
+     `drop_nil` simp lemma, so the case split is ornamental.
+3. Ex 3.2: `fun t prec ↦` has an unused `prec`. Use `fun t _ ↦`.
+4. HW 1.4, case `[]`: in "…, an abbreviation for `t :: []`, by the definition
+   of `insort`, which is not equal to `[]`", the "which" is ambiguous. Split
+   it into two sentences.
+5. HW 2.2:
+   - `by calc` is still inconsistent with 2.1's term-mode `calc`.
+   - The first step (`by simp [reverse]`) is also definitional, so it can be
+     `rfl` like 2.1's.
+6. HW 3.1: the six-tactic chain is unchanged. That's fine, it was only a
+   suggestion.
+
+Chapter 5 is closed.
+
+---
+
+**2026-12-12** (Chapter 6 briefing)
+
+**Q:** Let's proceed to chapter 6.
+
+**A:**
+
+# Chapter 6: Inductive Predicates (book pp.79–97, PDF pp.89–107)
+
+You know this mathematically from HOL4's `Hol_reln` (rules/ind/cases) and
+from Agda's indexed families. What follows covers only how Lean differs.
+Every claim marked ✓ was checked on our toolchain (Lean 4.24).
+
+## 1. One mechanism for types and predicates
+`inductive Even : ℕ → Prop` is the same `inductive` command as for `List`,
+just landing in `Prop`. The introduction rules are constructors.
+- **Agda:** the same picture as `data Even : ℕ → Set`.
+- **HOL4:** quite different. `Hol_reln` defines the relation impredicatively,
+  as the intersection of all closed relations, and *derives* the theorems
+  `Even_rules`, `Even_ind` and `Even_cases`.
+- **In Lean:** the rules are primitive. The constructors are the rules,
+  `Even.rec` is the induction principle, and the kernel's inductive types
+  replace Knaster–Tarski.
+
+Note: an inductive predicate has no definition to unfold. `simp [Even]`
+does nothing useful. You only have the introduction rules (constructors)
+and elimination (`cases`, `induction`, `match`).
+
+## 2. Parameters vs indices (the Agda distinction, which matters for tactics)
+In `inductive Star {α} (R : α → α → Prop) : α → α → Prop`, `α` and `R` sit
+left of the colon and are *parameters*: fixed in every rule. The two `α`
+arguments to the right are *indices*: they vary between rules.
+
+## 3. Your HOL4 tactics, translated
+| HOL4 | Lean |
+|---|---|
+| `Even_rules` / `irule` / `metis_tac[Even_rules]` | `apply Even.add_two`, `exact Even.add_two _ h`, constructor terms |
+| `Induct_on ‘Even’` / `ho_match_mp_tac Even_ind` | `induction h with \| zero => … \| add_two k hk ih => …` |
+| `fs[Once Even_cases]`, i.e. inversion | `cases h with …` (no IH) |
+| the `Even_cases` theorem itself | not generated by default; write `Even_Iff` by hand, or tag the definition `@[mk_iff]` (Mathlib) ✓ |
+
+`@[mk_iff] inductive Ev …` generates
+`ev_iff : ∀ a, Ev a ↔ a = 0 ∨ ∃ k, Ev k ∧ a = k + 2` ✓.
+That is exactly HOL4's `_cases` theorem. (It needs
+`import Mathlib.Tactic.MkIffOfInductiveProp`, which LoVe doesn't import by
+default.)
+
+**`cases` does index unification for you.** It unifies each rule's
+conclusion with the hypothesis's indices. It drops impossible cases (by
+constructor distinctness) and substitutes in the possible ones.
+- `¬ Even 1` is just `intro h; cases h` ✓. Both rules fail to unify with `1`.
+- `no_Step_to_0_0` and `Not_Sorted_17_13` work the same way.
+- **In HOL4:** this takes `fs[Once Even_cases]` followed by arithmetic
+  cleanup.
+
+## 4. The index pitfall (§6.7): `induction` needs variables as indices
+✓ `h : Even (2 * n + 1) ⊢ False`, then `induction h`, gives:
+```
+Invalid target: Index in target's type is not a variable (consider using the `cases` tactic instead)
+```
+The fix:
+1. State the theorem with a fresh `m` and a hypothesis `hm : m = 2*n+1`.
+2. Write `induction h generalizing n`, so the IH is `∀ n, …` and you can
+   instantiate it at `n - 1`.
+
+This is the same "strengthen the motive" lesson as `reverseAccu`, now
+forced on you by index unification.
+- **HOL4:** `Induct_on` silently inserts the equations for you.
+- **Lean:** you do it by hand. (Mathlib's `induction'` / `generalize` /
+  `cases h; …` are other ways out.)
+
+## 5. Book is out of date: rule induction *by pattern matching* now works
+The book (p.88) says recursion on proofs of inductive predicates is not
+allowed. Since Lean ≈4.12 that is no longer true. ✓ This compiles:
+```lean
+theorem mod2 : ∀ {n : ℕ}, Even n → n % 2 = 0
+  | _, Even.zero         => rfl
+  | _, Even.add_two k hk => by simp [mod2 hk]
+```
+It is structural recursion on the proof `hk`, which is the Agda-style
+proof. The exercises still expect `induction`, which is the recommended
+style here anyway.
+
+## 6. Logical symbols are inductive predicates (§6.2)
+`And`, `Or`, `Iff`, `Exists`, `True`, `False` and `Eq` are all inductive
+types in `Prop`. `False` has no constructors. Only `∀`/`→` are primitive
+(Π).
+- **Agda:** this is how it already works.
+- **HOL4:** different. Everything is defined from `=`, `@` and `⇒`, and
+  `∃` is defined via Hilbert choice.
+
+The consequence for HOL4 users (✓ checked): you **cannot** extract a
+witness from `∃` to build data. This fails:
+```lean
+def wit (h : ∃ n : ℕ, n > 3) : ℕ := by cases h with | intro n _ => exact n
+```
+The error is "motive … of sort `Type 1` but is expected … `Prop`". Proofs
+in `Prop` can only be eliminated into `Prop`, which is what keeps proof
+irrelevance consistent. (Ch.12 covers this "subsingleton elimination"; the
+way out is `Classical.choose`, the analogue of HOL4's `@`.) In proofs,
+`cases`/`obtain` on `∃` is fine.
+
+## 7. Strict positivity (§6.1.4)
+Lean, like Agda, rejects `Illegal : ¬Illegal → Illegal`: "non positive
+occurrence".
+- **Lean's check:** syntactic *strict* positivity.
+- **HOL4's check:** `Hol_reln` instead asks for *monotonicity*, which can be
+  proved with registered monotonicity lemmas. That is more liberal in
+  principle.
+- **Nested occurrences:** Lean accepts nesting under `∀ x ∈ xs, P x` (see
+  `WellFormed`), because it is still strictly positive.
+
+## 8. `funext`/`propext` (§6.3)
+The book says they are available "because Lean's logic is classical".
+That needs correcting ✓:
+- `#print axioms propext` gives `[propext]`: a primitive axiom.
+- `#print axioms funext` gives `[Quot.sound]`: funext is a *theorem* derived
+  from quotient types.
+- Neither one needs `Classical.choice`.
+- **In HOL4:** both come for free. **In Agda:** neither holds unless you use
+  Cubical.
+
+## 9. Arithmetic: `linarith` vs `omega`
+- `linarith` (Mathlib) works over ordered fields, Fourier–Motzkin style. On
+  ℕ it is weak with truncated subtraction ✓: `n ≥ 1 ⊢ n - 1 + 1 = n` makes
+  linarith fail.
+- `omega` (core Lean) decides linear arithmetic over ℕ/ℤ, including
+  truncated `-`, and `/` and `%` by literals ✓. It treats `x*y` as an atom
+  (proves `x*y > 0 → x*y ≥ 1`), but fails on genuinely nonlinear goals
+  (`x>0 → y>0 → x*y>0`) ✓.
+- Rough HOL4 analogues: `omega` ≈ `intLib.ARITH_TAC` / `DECIDE_TAC`;
+  `linarith` ≈ `RealArith.REAL_ARITH_TAC`.
+- The book's `Not_Even_two_mul_add_one` simplifies with `omega` to ✓:
+  ```lean
+  induction h generalizing n with
+  | zero => omega
+  | add_two k hk ih => exact ih (n - 1) (by omega)
+  ```
+
+## 10. Choosing a style: inductive predicate vs recursive Bool vs plain definition
+This is the same trade-off as HOL4's `Hol_reln` vs `Define`:
+- **Inductive predicate:** no termination obligation, rules are modular, no
+  `#eval`.
+- **Recursive `Bool` function:** computes, so `rfl`/`decide`/`simp` work.
+- `Palindrome` shows something only the inductive style can say:
+  `[x] ++ xs ++ [x]` is not a constructor pattern.
+
+## Watch for in the sheets
+- **Ex Q1:** `Odd` is a *definition* (`¬ Even n`) and must be unfolded.
+- **Ex Q2 (`ServAhead`) / HW Q1 (`IsLam`, `IsApp`, `IsLamFree`):** you design
+  the rules yourself. The validation theorems test both directions: the
+  positive ones by intro rules, the negative ones by `cases`.
+- **HW Q2 (`TCV1`/`TCV2`/`TCV3`):** three definitions of transitive closure.
+  Proving them equivalent needs rule induction, and you will need to pick
+  which hypothesis to induct on and what to generalize.

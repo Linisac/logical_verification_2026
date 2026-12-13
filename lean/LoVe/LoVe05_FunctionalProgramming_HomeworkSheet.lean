@@ -34,8 +34,9 @@ numeric weight, a left subtree, and a right subtree.
 tree over some type variable `α` and that returns the weight component of the
 root node of the tree: -/
 
-def weight {α : Type} : HTree α → ℕ :=
-  sorry
+def weight {α : Type} : HTree α → ℕ
+  | HTree.leaf n _    => n
+  | HTree.inner n _ _ => n
 
 /- 1.2. Define a polymorphic Lean function called `unite` that takes
 two trees `l, r : HTree α` and that returns a new tree such that (1) its left
@@ -43,7 +44,7 @@ child is `l`; (2) its right child is `r`; and (3) its weight is the sum of the
 weights of `l` and `r`. -/
 
 def unite {α : Type} : HTree α → HTree α → HTree α :=
-  sorry
+  fun l r => HTree.inner (weight l + weight r) l r
 
 /- 1.3. Consider the following `insort` function, which inserts a
 tree `u` in a list of trees that is sorted by increasing weight and which
@@ -57,13 +58,40 @@ def insort {α : Type} (u : HTree α) : List (HTree α) → List (HTree α)
 /- Prove that `insort`ing a tree into a list cannot yield the empty list: -/
 
 theorem insort_Neq_nil {α : Type} (t : HTree α) :
-    ∀ts : List (HTree α), insort t ts ≠ [] :=
-  sorry
+    ∀ts : List (HTree α), insort t ts ≠ []
+  | List.nil =>
+    by simp [insort]
+  | List.cons u us =>
+    by
+      simp [insort]
+      if h : weight t ≤ weight u then
+        simp [h]
+      else
+        simp [h]
+      /- alternatively:
+      simp [insort]; split <;> simp
+      -/
 
 /- 1.4. Prove the same property as above again, this time as a
 "paper" proof. Follow the guidelines given in question 1.4 of the exercise. -/
 
 -- enter your paper proof here
+/- We perform the proof by cases on `ts` (rather than induction on `ts`, because in the
+inductive step, the head `u` would already lead to the conclusion, without relying on the
+induction hypothesis).
+
+Case `[]`: The goal is `insort t [] ≠ []`. The left-hand side of the goal is `insort t []`,
+which, by the definition of `insort`, equals `[t]`, an abbreviation for `t :: []`, which is
+not equal to `[]` on the right-hand side of the goal, as these are two distinct
+constructors of the List type.
+
+Case `u :: us`: The goal is `insort t (u :: us) ≠ []`. The left-hand side of the
+goal is `insort t (u :: us)`, which is equal to `t :: u :: us` if `weight t ≤ weight u`
+and is `u :: insort t us` otherwise; in either case, the resulting term is not equal to
+`[]` on the right-hand side of the goal, as these are two distinct constructors of the
+List type.
+
+QED -/
 
 
 /- ## Question 2: Reverse of a List
@@ -83,7 +111,17 @@ theorem reverse_append_calc {α : Type} :
     ∀xs ys : List α, reverse (xs ++ ys) = reverse ys ++ reverse xs
   | [],      ys => by simp [reverse]
   | x :: xs, ys =>
-    sorry
+    calc
+      reverse (x :: xs ++ ys) = reverse (x :: (xs ++ ys)) :=
+        by rfl
+      _ = reverse (xs ++ ys) ++ [x] :=
+        by simp [reverse]
+      _ = reverse ys ++ reverse xs ++ [x] :=
+        by simp [reverse_append_calc xs]
+      _ = reverse ys ++ (reverse xs ++ [x]) :=
+        by simp [List.append_assoc]
+      _ = reverse ys ++ reverse (x :: xs) :=
+        by rw [reverse]
 
 /- 2.2. Prove the induction step in the proof below using the calculational
 style, following this proof sketch:
@@ -104,7 +142,17 @@ theorem reverse_reverse_calc {α : Type} :
     ∀xs : List α, reverse (reverse xs) = xs
   | []      => by rfl
   | x :: xs =>
-    sorry
+    by calc
+      reverse (reverse (x :: xs)) = reverse (reverse xs ++ [x]) :=
+        by rfl
+      _ = reverse [x] ++ reverse (reverse xs) :=
+        by simp [reverse_append]
+      _ = reverse [x] ++ xs :=
+        by simp [reverse_reverse_calc xs]
+      _ = [x] ++ xs :=
+        by simp [reverse]
+      _ = x :: xs :=
+        by simp
 
 
 /- ## Question 3: Gauss's Summation Formula
@@ -128,21 +176,55 @@ Hints:
 
 #check mul_add
 #check add_mul
+#check two_mul
 
 theorem sumUpToOfFun_eq :
-    ∀m : ℕ, 2 * sumUpToOfFun (fun i ↦ i) m = m * (m + 1) :=
-  sorry
+    ∀m : ℕ, 2 * sumUpToOfFun (fun i ↦ i) m = m * (m + 1)
+  | 0     => by simp [sumUpToOfFun]
+  | m + 1 =>
+    by
+      simp [sumUpToOfFun]
+      rw [mul_add]
+      simp [sumUpToOfFun_eq m]
+      simp [add_mul, mul_add]
+      simp [two_mul]
+      linarith
 
 /- 3.2. Prove the following property of `sumUpToOfFun`. -/
 
 theorem sumUpToOfFun_mul (f g : ℕ → ℕ) :
     ∀n : ℕ, sumUpToOfFun (fun i ↦ f i + g i) n =
       sumUpToOfFun f n + sumUpToOfFun g n :=
-  sorry
+  by
+    intro n
+    induction n with
+    | zero      => simp [sumUpToOfFun]
+    | succ m ih =>
+      simp [sumUpToOfFun, ih]
+      ac_rfl
 
 /- 3.3. Prove `sumUpToOfFun_mul` again as a "paper" proof. Follow the
 guidelines given in question 1.4 of the exercise. -/
 
 -- enter your paper proof here
+/- We prove the theorem `sumUpToOfFun_mul` by induction on n.
+
+Case 0: The goal is `sumUpToOfFun (fun i => f i + g i) 0 = sumUpToOfFun f 0 + sumUpToOfFun g 0`.
+The left-hand side of the goal is `sumUpToOfFun (fun i => f i + g i) 0`, which is equal to `(fun i => f i + g i) 0`
+by the definition of `sumUpToOfFun`, which in turn is equal to `f 0 + g 0` by β-reduction. The right-hand side of the
+goal is `sumUpToOfFun f 0 + sumUpToOfFun g 0`, which is equal to `f 0 + g 0` by the definition of `sumUpToOfFun`.
+
+Case m + 1: The goal is `sumUpToOfFun (fun i => f i + g i) (m + 1) = sumUpToOfFun f (m + 1) + sumUpToOfFun g (m + 1)`,
+and the induction hypothesis is `sumUpToOfFun (fun i => f i + g i) m = sumUpToOfFun f m + sumUpToOfFun g m`. The left-
+hand side of the goal is `sumUpToOfFun (fun i => f i + g i) (m + 1)`, which is equal to
+`sumUpToOfFun (fun i => f i + g i) m + (fun i => f i + g i) (m + 1)` by the definition of `sumUpToOfFun`, which in turn
+is equal to `(sumUpToOfFun f m + sumUpToOfFun g m) + (fun i => f i + g i) (m + 1)` by the induction hypothesis, which
+in turn is equal to `(sumUpToOfFun f m + sumUpToOfFun g m) + (f (m + 1) + g (m + 1))` by β-reduction. The right-hand
+side of the goal is `sumUpToOfFun f (m + 1) + sumUpToOfFun g (m + 1)`, which is equal to
+`(sumUpToOfFun f m + f (m + 1)) + (sumUpToOfFun g m + g (m + 1))` by the definition of `sumUpToOfFun`. The two resulting
+terms, one from the left-hand side and the other from the right-hand side, are equal except for the order of the summands
+(by the commutativity and the associativity of `+`).
+
+QED -/
 
 end LoVe
