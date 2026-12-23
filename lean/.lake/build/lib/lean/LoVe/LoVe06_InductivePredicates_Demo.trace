@@ -1,0 +1,81 @@
+{"synthetic": false,
+ "outputs":
+ {"o": ["10215951266814712364"],
+  "i": "18282145913618823628",
+  "c": "4231892219226670295"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean /Users/Linisac/.elan/toolchains/leanprover--lean4---v4.24.0/bin/lean /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/LoVe/LoVe06_InductivePredicates_Demo.lean -o /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean/LoVe/LoVe06_InductivePredicates_Demo.olean -i /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean/LoVe/LoVe06_InductivePredicates_Demo.ilean -c /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/ir/LoVe/LoVe06_InductivePredicates_Demo.c --setup /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/ir/LoVe/LoVe06_InductivePredicates_Demo.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:156:4: declaration uses 'sorry'",
+   "level": "warning"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:208:0: structure And (a b : Prop) : Prop\nnumber of parameters: 2\nfields:\n  And.left : a\n  And.right : b\nconstructor:\n  And.intro {a b : Prop} (left : a) (right : b) : a ∧ b",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:209:0: inductive Or : Prop → Prop → Prop\nnumber of parameters: 2\nconstructors:\nOr.inl : ∀ {a b : Prop}, a → a ∨ b\nOr.inr : ∀ {a b : Prop}, b → a ∨ b",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:210:0: structure Iff (a b : Prop) : Prop\nnumber of parameters: 2\nfields:\n  Iff.mp : a → b\n  Iff.mpr : b → a\nconstructor:\n  Iff.intro {a b : Prop} (mp : a → b) (mpr : b → a) : a ↔ b",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:211:0: inductive Exists.{u} : {α : Sort u} → (α → Prop) → Prop\nnumber of parameters: 2\nconstructors:\nExists.intro : ∀ {α : Sort u} {p : α → Prop} (w : α), p w → Exists p",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:212:0: inductive True : Prop\nnumber of parameters: 0\nconstructors:\nTrue.intro : True",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:213:0: inductive False : Prop\nnumber of parameters: 0\nconstructors:",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:214:0: inductive Eq.{u_1} : {α : Sort u_1} → α → α → Prop\nnumber of parameters: 2\nconstructors:\nEq.refl : ∀ {α : Sort u_1} (a : α), a = a",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:284:0: funext.{u, v} {α : Sort u} {β : α → Sort v} {f g : (x : α) → β x} (h : ∀ (x : α), f x = g x) : f = g",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:285:0: propext {a b : Prop} : (a ↔ b) → a = b",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:305:0: inductive Eq.{u_1} : {α : Sort u_1} → α → α → Prop\nnumber of parameters: 2\nconstructors:\nEq.refl : ∀ {α : Sort u_1} (a : α), a = a",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:307:8: declaration uses 'sorry'",
+   "level": "warning"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:314:0: Classical.em (p : Prop) : p ∨ ¬p",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:315:0: inductive Or : Prop → Prop → Prop\nnumber of parameters: 2\nconstructors:\nOr.inl : ∀ {a b : Prop}, a → a ∨ b\nOr.inr : ∀ {a b : Prop}, b → a ∨ b",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:317:8: declaration uses 'sorry'",
+   "level": "warning"},
+  {"message":
+   "LoVe/LoVe06_InductivePredicates_Demo.lean:470:0: Tree.{u} (α : Type u) : Type u",
+   "level": "info"}],
+ "inputs":
+ [["LoVe.LoVe06_InductivePredicates_Demo:deps",
+   [["deps",
+     [["love/LoVe:extraDep", [["@love:extraDep", "1723"]]],
+      ["imports",
+       [["LoVe.LoVe04_ForwardProofs_Demo transitive imports (legacy)",
+         "8733971975764358684"],
+        ["LoVe.LoVe04_ForwardProofs_Demo:importAllArts", "6881646827145100289"],
+        ["LoVe.LoVe05_FunctionalProgramming_Demo transitive imports (legacy)",
+         "9895513060103838294"],
+        ["LoVe.LoVe05_FunctionalProgramming_Demo:importAllArts",
+         "1350891641785247070"]]]]],
+    ["libs",
+     [["import dynlibs", "1723"],
+      ["package external libraries", "1723"],
+      ["module dynlibs", "1723"],
+      ["module plugins", "1723"]]]]],
+  ["Lean 4.24.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b",
+   "1165570713881806064"],
+  ["/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/LoVe/LoVe06_InductivePredicates_Demo.lean",
+   "7035453839710214306"],
+  ["options", "1723"],
+  ["Module.leanArgs: #[]", "1723"]],
+ "depHash": "412714717690138994"}

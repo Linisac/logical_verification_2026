@@ -1,0 +1,54 @@
+{"synthetic": false,
+ "outputs":
+ {"o": ["6130648956763372942"],
+  "i": "15428401126685899886",
+  "c": "950918100521043524"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean /Users/Linisac/.elan/toolchains/leanprover--lean4---v4.24.0/bin/lean /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.lean -o /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean/LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.olean -i /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean/LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.ilean -c /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/ir/LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.c --setup /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/ir/LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.lean:102:0: LoVe.reverse {α : Type} : List α → List α",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.lean:103:0: LoVe.reverse_append {α : Type} (xs ys : List α) : reverse (xs ++ ys) = reverse ys ++ reverse xs",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.lean:104:0: LoVe.reverse_append_tactical {α : Type} (xs ys : List α) : reverse (xs ++ ys) = reverse ys ++ reverse xs",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.lean:105:0: LoVe.reverse_reverse {α : Type} (xs : List α) : reverse (reverse xs) = xs",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.lean:177:0: mul_add.{v} {R : Type v} [Mul R] [Add R] [LeftDistribClass R] (a b c : R) : a * (b + c) = a * b + a * c",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.lean:178:0: add_mul.{v} {R : Type v} [Mul R] [Add R] [RightDistribClass R] (a b c : R) : (a + b) * c = a * c + b * c",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.lean:179:0: two_mul.{u} {α : Type u} [NonAssocSemiring α] (n : α) : 2 * n = n + n",
+   "level": "info"}],
+ "inputs":
+ [["LoVe.LoVe05_FunctionalProgramming_HomeworkSheet:deps",
+   [["deps",
+     [["love/LoVe:extraDep", [["@love:extraDep", "1723"]]],
+      ["imports",
+       [["LoVe.LoVe04_ForwardProofs_Demo transitive imports (legacy)",
+         "8733971975764358684"],
+        ["LoVe.LoVe04_ForwardProofs_Demo:importAllArts", "6881646827145100289"],
+        ["LoVe.LoVe05_FunctionalProgramming_Demo transitive imports (legacy)",
+         "9895513060103838294"],
+        ["LoVe.LoVe05_FunctionalProgramming_Demo:importAllArts",
+         "1350891641785247070"]]]]],
+    ["libs",
+     [["import dynlibs", "1723"],
+      ["package external libraries", "1723"],
+      ["module dynlibs", "1723"],
+      ["module plugins", "1723"]]]]],
+  ["Lean 4.24.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b",
+   "1165570713881806064"],
+  ["/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/LoVe/LoVe05_FunctionalProgramming_HomeworkSheet.lean",
+   "4915865670238551630"],
+  ["options", "1723"],
+  ["Module.leanArgs: #[]", "1723"]],
+ "depHash": "12755971003377357198"}

@@ -1232,3 +1232,172 @@ This is the same trade-off as HOL4's `Hol_reln` vs `Define`:
 - **HW Q2 (`TCV1`/`TCV2`/`TCV3`):** three definitions of transitive closure.
   Proving them equivalent needs rule induction, and you will need to pick
   which hypothesis to induct on and what to generalize.
+
+---
+
+**2026-12-15**
+
+**Q:** I don't understand this sentence on page 80 of the Hitchhiker's Guide:
+"...inductively defined symbols have no definition. Thus, we cannot unfold their
+definition using simp."
+
+**A:** The point is that Lean has two different ways to introduce a constant,
+and only the first one leaves you a right-hand side you can rewrite with.
+
+**`def` introduces a name together with a body.** (Output checked with `#print`.)
+```
+def LoVe.evenNonrec : ℕ → Prop :=
+fun k => k % 2 = 0
+```
+- The kernel may replace `evenNonrec` by its body (δ-reduction).
+- Lean also generates an equation lemma,
+  `evenNonrec.eq_1 : evenNonrec k = (k % 2 = 0)`.
+- That equation is what `simp [evenNonrec]` / `unfold evenNonrec` rewrite
+  with. So `evenNonrec 4` unfolds to `4 % 2 = 0`, which then computes. ✓
+- This is "unfolding a definition", like `rw [f_def]` in HOL4.
+
+**`inductive` introduces a name with no body.**
+```
+inductive LoVe.Even : ℕ → Prop
+constructors:
+LoVe.Even.zero : Even 0
+LoVe.Even.add_two : ∀ (k : ℕ), Even k → Even (k + 2)
+```
+`Even` is a new primitive constant, like `Nat` or `List`. It is not an
+abbreviation for anything. There is no term `t` with `Even = t`, so there is no
+`Even.eq_1` and nothing to rewrite `Even 4` *to*. ✓
+- `simp [Even]` on the goal `Even 4` fails with "`simp` made no progress".
+- `unfold Even` fails with "failed to unfold `Even`".
+
+What you get instead of a definition:
+- **introduction:** the constructors, used to *prove* `Even …`:
+  `Even.add_two _ (Even.add_two _ Even.zero) : Even 4`;
+- **elimination:** `cases` / `induction` / `match`, used to *use* a hypothesis
+  `h : Even n` (this is the recursor `Even.rec`, which gives minimality).
+
+**The "unfold one step" you might want** is the inversion theorem, i.e. a
+*theorem*, not a definition:
+`Even_Iff : Even n ↔ n = 0 ∨ ∃ m, n = m + 2 ∧ Even m` from the book (§6.5), or
+the one `@[mk_iff]` generates. ✓ `rw [Even_Iff]` turns the goal `Even 4` into
+`4 = 0 ∨ ∃ m, 4 = m + 2 ∧ Even m`. Note that `Even` reappears on the right, so
+`simp [Even_Iff]` could loop. That reflects the fact that `Even` is a fixpoint,
+not an explicit formula.
+
+**Contrast with your two systems:**
+- **HOL4:** `Hol_reln` *does* produce a definition, `Even_def`: the
+  impredicative "for all `P` closed under the rules, `P n`". You could rewrite
+  with it, but nobody does. You use `Even_rules` / `Even_ind` / `Even_cases`.
+  In Lean that impredicative definition doesn't exist at all. The kernel
+  provides the rules (constructors) and the induction principle (recursor)
+  directly.
+- **Agda:** same as Lean. A `data` declaration has no body to unfold, only
+  constructors and pattern matching.
+
+**A side observation from checking this.** Inside `namespace LoVe`,
+`#check @Even.eq_1` did *not* fail. It silently resolved to Mathlib's
+`_root_.Even.eq_1 : Even a = ∃ r, a = r + r`. Mathlib's `Even` is a `def` (so it
+has an equation lemma), whereas LoVe's `Even` is `inductive` (so it has none).
+The two are different constants with the same short name. Name resolution fell
+back to the root namespace because `LoVe.Even.eq_1` does not exist.
+
+**Q:** So you mean, that sentence boils down to def vs. inductive?
+
+**A:** Yes. The sentence is about *how a symbol is introduced*, not about what
+it means mathematically.
+- **A body** (`def`, `abbrev`, and recursive `def`s via their generated
+  equations, e.g. `simp [reverse]`) can be unfolded: δ-reduction plus
+  `f.eq_1`.
+- **No body** (`inductive`, including `structure`, together with its
+  constructors and recursor; also `opaque` and `axiom`) cannot be unfolded.
+  You reason with the constructors and with `cases`/`induction`. The kernel's
+  computation rule for inductives (ι-reduction: the recursor applied to a
+  constructor) is what makes the elimination tactics work.
+
+The same concept can be introduced either way. `evenNonrec` (a `def`) and
+`Even` (an `inductive`) both mean "even". The choice determines your proof
+tools, not the mathematics.
+
+Mixed case, which you'll meet in Exercise Q1: `def Odd (n : ℕ) : Prop := ¬ Even n`.
+`simp [Odd]` / `unfold Odd` works and gives `¬ Even n`, but unfolding stops
+there. From then on it is `intro h; cases h`, i.e. elimination on the inductive
+`Even`.
+
+**Q:** What's the recursor Even.rec?
+
+**A:** It is the **eliminator** that Lean generates automatically for every
+`inductive`. It is the one primitive way to *use* a value (here, a proof) of
+that type, and it is the type-theoretic form of the induction principle. When
+you declare `inductive Even`, the kernel adds `Even` (the type former), the
+constructors `Even.zero` and `Even.add_two`, and `Even.rec`. `#print` marks it as
+a `recursor`: a kernel primitive, not a definition. All checked ✓:
+```
+recursor LoVe.Even.rec : ∀ {motive : (a : ℕ) → Even a → Prop},
+  motive 0 Even.zero →
+  (∀ (k : ℕ) (a : Even k), motive k a → motive (k + 2) (Even.add_two k a)) →
+  ∀ {a : ℕ} (t : Even a), motive a t
+```
+Read it as: to prove `motive a t` for *every* proof `t : Even a`, give
+- one case per constructor (`motive 0 Even.zero`), and
+- for `add_two`, a step that may assume `motive k a` for the sub-proof (that
+  assumption is the induction hypothesis).
+
+(The `⋯` in Lean's output is the elided proof term `Even.add_two k a`.)
+
+**Relation to HOL4's `Even_ind`.** Choose a motive that ignores the proof,
+`motive := fun n _ => P n`, and you get exactly the HOL4 theorem, in its
+*strong* form (`Even k` is available in the step):
+```lean
+theorem Even_ind (P : ℕ → Prop) (h0 : P 0)
+    (h2 : ∀ k, Even k → P k → P (k + 2)) : ∀ n, Even n → P n :=
+  fun n h => Even.rec (motive := fun n _ => P n) h0 h2 h     -- ✓
+```
+This is the "least predicate closed under the rules" property, from §6.3: any
+`P` closed under the rules contains `Even`.
+- **HOL4:** `Hol_reln` proves this *from* the impredicative definition.
+- **Lean:** it is an axiom-like primitive of the kernel.
+
+**What `induction h` actually does.** It infers the motive from your goal and
+applies `Even.rec`, with one goal per constructor. `by?` shows the term ✓:
+```
+Even.rec (Eq.refl (0 % 2)) (fun k hk ih => …) h
+```
+The names in `| add_two k hk ih` are the binders of the second minor premise:
+`k`, `hk : Even k`, and `ih : motive k hk`. `cases h` uses `Even.casesOn`, the
+same eliminator without the IH. A structurally recursive pattern-matching proof
+is compiled down to `Even.rec` too. So `rec` is the only real elimination
+principle, and everything else is a front end to it.
+
+**Compare with data types** ✓:
+```
+Nat.rec  : {motive : ℕ → Sort u} → motive Nat.zero → ((n : ℕ) → motive n → motive n.succ) → (t : ℕ) → motive t
+List.rec : {motive : List α → Sort u} → motive [] → ((head : α) → (tail : List α) → motive tail → motive (head :: tail)) → (t : List α) → motive t
+```
+Two differences:
+1. **Indices.** `Even`'s motive takes the index `a : ℕ` as well as the proof.
+   This is the dependent-family recursor, as for `Vec α n`. Because the motive
+   is abstracted over the index, `induction h` needs the index to be a variable
+   (the §6.7 pitfall): `Even (2*n+1)` can't be matched against a motive
+   abstracted over a variable `a` unless you generalize first.
+2. **Universe of the motive.** `Nat.rec` eliminates into any `Sort u`. That is
+   how you define *functions* by recursion: `motive := fun _ => ℕ`.
+   `Even.rec`'s motive only goes into `Prop`. ✓ Trying
+   `Even.rec (motive := fun _ _ => ℕ) …` fails with "Type mismatch … `Type` …
+   expected `Prop`". This is the same "no large elimination from `Prop`" rule
+   that blocked extracting a witness from `∃`. Proofs are irrelevant, so you
+   may not compute data by inspecting them.
+
+**Computation (ι-reduction).** A recursor applied to a constructor reduces to
+the matching case. ✓ These both hold by `rfl`:
+```lean
+Nat.rec z s 0       = z
+Nat.rec z s (n + 1) = s n (Nat.rec z s n)
+```
+That is how `def`s by structural recursion compute (they compile to `rec`, or
+`brecOn`, built on it, as in the `#print List.append` you ran in ch.5). For
+`Even` the same rule exists, but since the result is a proof, proof irrelevance
+makes it invisible.
+
+**Agda analogy.** Agda never shows you the eliminator. You write dependent
+pattern matching, and the coverage and termination checkers justify it. Lean
+makes the eliminator a first-class constant, and pattern matching is elaborated
+*into* it.

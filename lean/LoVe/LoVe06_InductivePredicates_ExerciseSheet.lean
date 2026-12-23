@@ -52,6 +52,17 @@ theorem Odd_3 :
       simp at he1
       apply Odd_1 he1
 
+theorem Odd_3' :
+    Odd 3 :=
+  by
+    simp [Odd]
+    intro he3
+    cases he3 with
+    | add_two _ he1 =>
+      simp at he1
+      revert he1
+      exact Odd_1
+
 theorem Odd_5 :
     Odd 5 :=
   by
@@ -82,40 +93,49 @@ theorem Even_two_times :
 Recall the inductive type of tennis scores from the demo: -/
 
 #check Score
+#print Score
 
 /- 2.1. Define an inductive predicate that returns `True` if the server is
 ahead of the receiver and that returns `False` otherwise. -/
 
 inductive ServAhead : Score → Prop where
-  -- enter the missing cases here
+  | vs       : ∀m n : ℕ, m > n → ServAhead (Score.vs m n)
+  | advServ  : ServAhead (Score.advServ)
+  | gameServ : ServAhead (Score.gameServ)
 
 /- 2.2. Validate your predicate definition by proving the following theorems. -/
 
 theorem ServAhead_vs {m n : ℕ} (hgt : m > n) :
     ServAhead (Score.vs m n) :=
-  sorry
+  ServAhead.vs m n hgt
 
 theorem ServAhead_advServ :
     ServAhead Score.advServ :=
-  sorry
+  ServAhead.advServ
 
 theorem not_ServAhead_advRecv :
     ¬ ServAhead Score.advRecv :=
-  sorry
+  by
+    intro h
+    cases h
 
 theorem ServAhead_gameServ :
     ServAhead Score.gameServ :=
-  sorry
+  ServAhead.gameServ
 
 theorem not_ServAhead_gameRecv :
     ¬ ServAhead Score.gameRecv :=
-  sorry
+  by
+    intro h
+    cases h
 
 /- 2.3. Compare the above theorem statements with your definition. What do you
 observe? -/
 
 -- enter your answer here
-
+/-
+ServAhead acts like a wrapper (Score → Prop) for the desired constructors from Score.
+-/
 
 /- ## Question 3: Binary Trees
 

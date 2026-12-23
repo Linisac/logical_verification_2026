@@ -1,0 +1,49 @@
+{"synthetic": false,
+ "outputs":
+ {"o": ["13154592390548463198"],
+  "i": "1610638510466070156",
+  "c": "7962366013932170680"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/Cli/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/batteries/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/Qq/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/aesop/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/proofwidgets/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/importGraph/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/plausible/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/packages/mathlib/.lake/build/lib/lean:/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean /Users/Linisac/.elan/toolchains/leanprover--lean4---v4.24.0/bin/lean /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.lean -o /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean/LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.olean -i /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/lib/lean/LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.ilean -c /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/ir/LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.c --setup /Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/.lake/build/ir/LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.setup.json --json",
+   "level": "trace"},
+  {"message": "LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.lean:152:0: []",
+   "level": "info"},
+  {"message": "LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.lean:153:0: [3]",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.lean:154:0: [3, 7]",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.lean:155:0: [3, 7, 11]",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.lean:156:0: [3, 7, 11]",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.lean:158:0: [\"a\", \"b\"]",
+   "level": "info"},
+  {"message":
+   "LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.lean:294:0: (λx. ((y x) x))",
+   "level": "info"}],
+ "inputs":
+ [["LoVe.LoVe05_FunctionalProgramming_ExerciseSheet:deps",
+   [["deps",
+     [["love/LoVe:extraDep", [["@love:extraDep", "1723"]]],
+      ["imports",
+       [["LoVe.LoVe04_ForwardProofs_Demo transitive imports (legacy)",
+         "8733971975764358684"],
+        ["LoVe.LoVe04_ForwardProofs_Demo:importAllArts",
+         "6881646827145100289"]]]]],
+    ["libs",
+     [["import dynlibs", "1723"],
+      ["package external libraries", "1723"],
+      ["module dynlibs", "1723"],
+      ["module plugins", "1723"]]]]],
+  ["Lean 4.24.0, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b",
+   "1165570713881806064"],
+  ["/Users/Linisac/Documents/Computer-Languages-Practice/LEAN/logical_verification_2026/lean/LoVe/LoVe05_FunctionalProgramming_ExerciseSheet.lean",
+   "18257234175881072494"],
+  ["options", "1723"],
+  ["Module.leanArgs: #[]", "1723"]],
+ "depHash": "16286560604592081160"}

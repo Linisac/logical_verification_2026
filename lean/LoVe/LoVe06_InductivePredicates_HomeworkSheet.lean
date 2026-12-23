@@ -30,32 +30,73 @@ inductive Term : Type where
 argument is of the form `Term.lam …` and that returns `False` otherwise. -/
 
 -- enter your definition here
+inductive IsLam : Term → Prop where
+  | lam : ∀(s : String) (t : Term), IsLam (Term.lam s t)
 
 /- 1.2. Validate your answer to question 1.1 by proving the following
 theorems: -/
 
 theorem IsLam_lam (s : String) (t : Term) :
     IsLam (Term.lam s t) :=
-  sorry
+  IsLam.lam s t
 
 theorem not_IsLamVar (s : String) :
     ¬ IsLam (Term.var s) :=
-  sorry
+  by
+    intro h
+    cases h
 
 theorem not_IsLam_app (t u : Term) :
     ¬ IsLam (Term.app t u) :=
-  sorry
+  by
+    intro h
+    cases h
 
 /- 1.3. Define an inductive predicate `IsApp` that returns `True` if its
 argument is of the form `Term.app …` and that returns `False` otherwise. -/
 
 -- enter your definition here
+inductive IsApp : Term → Prop where
+  | app : ∀t u : Term, IsApp (Term.app t u)
+
+theorem IsApp_app (t u : Term) :
+    IsApp (Term.app t u) :=
+  IsApp.app t u
+
+theorem not_IsApp_var (s : String) :
+    ¬IsApp (Term.var s) :=
+  by
+    intro h
+    cases h
+
+theorem not_IsApp_lam (s : String) (t : Term) :
+    ¬IsApp (Term.lam s t) :=
+  by
+    intro h
+    cases h
 
 /- 1.4. Define an inductive predicate `IsLamFree` that is true if and only if
 its argument is a term that contains no λ-expressions. -/
 
 -- enter your definition here
+inductive IsLamFree : Term → Prop where
+  | var : ∀s : String, IsLamFree (Term.var s)
+  | app : ∀t u : Term, IsLamFree t → IsLamFree u → IsLamFree (Term.app t u)
 
+theorem IsLamFree_var (s : String) :
+    IsLamFree (Term.var s) :=
+  IsLamFree.var s
+
+theorem IsLamFree_app (t u : Term)
+      (hft : IsLamFree t) (hfu : IsLamFree u):
+    IsLamFree (Term.app t u) :=
+  IsLamFree.app t u hft hfu
+
+theorem not_IsLamFree_lam (s : String) (t : Term) :
+    ¬IsLamFree (Term.lam s t) :=
+  by
+    intro h
+    cases h
 
 /- ## Question 2: Transitive Closure
 
